@@ -1,0 +1,12 @@
+
+{
+  "name": "ISHU Calculator",
+  "short_name": "ISHU Calc",
+  "description": "Offline calculator by Imran Shekh",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827"
+}

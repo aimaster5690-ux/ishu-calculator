@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>ISHU Calculator</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101827">
+
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;padding:18px;
+ display:flex;justify-content:center;
+}
+.app{width:100%;max-width:440px}
+.header{display:flex;justify-content:space-between;align-items:center}
+h2{margin:5px 0;font-size:23px}
+.sub{color:#9db0c9;font-size:12px}
+button{
+ border:0;border-radius:14px;padding:15px 5px;
+ font-size:18px;font-weight:600;
+ background:#26364c;color:white;
+ cursor:pointer;touch-action:manipulation;
+}
+button:active{opacity:.7}
+.small{background:#26364c;padding:10px 13px;font-size:14px}
+.display{
+ margin:22px 0 14px;padding:20px;
+ background:#1b2a40;border-radius:18px;
+ min-height:125px;display:flex;
+ flex-direction:column;justify-content:flex-end;
+ overflow:hidden;
+}
+#expression{color:#a9bad0;text-align:right;min-height:24px;word-break:break-all}
+#result{font-size:35px;text-align:right;margin-top:12px;word-break:break-all}
+.modes{display:flex;gap:8px;margin-bottom:12px}
+.modes button{flex:1;font-size:14px;padding:12px}
+.active{background:#087fc1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.grid button{min-height:59px}
+.fn{background:#24517c;font-size:15px}
+.op{background:#087fc1}
+.danger{background:#8d3344}
+.equal{grid-column:span 4;background:#0797df;font-size:23px}
+.panel{margin-top:20px;background:#1b2a40;border-radius:15px;padding:14px}
+.panelhead{display:flex;justify-content:space-between;align-items:center}
+#history{max-height:150px;overflow:auto;color:#c6d5e8;font-size:14px}
+.historyitem{padding:9px 0;border-bottom:1px solid #34445a}
+footer{text-align:center;color:#8093aa;font-size:12px;margin:22px 0}
+body.light{background:#edf2f8;color:#17283e}
+body.light .display,body.light .panel{background:white}
+body.light button{background:#dce7f3;color:#17283e}
+body.light button.op,body.light button.active,body.light button.equal{background:#087fc1;color:white}
+body.light button.fn{background:#bcd8f1}
+body.light button.danger{background:#f1c8cf;color:#70202b}
+body.light .sub,body.light #expression,body.light #history{color:#62758c}
+body.light footer{color:#62758c}
+</style>
+</head>
+
+<body>
+<div class="app">
+ <div class="header">
+  <div>
+   <h2>🧮 ISHU CALCULATOR</h2>
+   <div class="sub">Made by Imran Shekh</div>
+  </div>
+  <button class="small" onclick="toggleTheme()">☀ / ☾</button>
+ </div>
+
+ <div class="display">
+  <div id="expression">Ready to calculate</div>
+  <div id="result">0</div>
+ </div>
+
+ <div class="modes">
+  <button id="normalBtn" class="active" onclick="setMode('normal')">NORMAL</button>
+  <button id="scienceBtn" onclick="setMode('science')">SCIENTIFIC</button>
+  <button class="small" onclick="toggleAngle()" id="angleBtn">DEG</button>
+ </div>
+
+ <div id="scienceKeys" class="grid" style="display:none;margin-bottom:10px">
+  <button class="fn" onclick="add('sin(')">sin</button>
+  <button class="fn" onclick="add('cos(')">cos</button>
+  <button class="fn" onclick="add('tan(')">tan</button>
+  <button class="fn" onclick="add('sqrt(')">√</button>
+  <button class="fn" onclick="add('log(')">log</button>
+  <button class="fn" onclick="add('ln(')">ln</button>
+  <button class="fn" onclick="add('π')">π</button>
+  <button class="fn" onclick="add('e')">e</button>
+  <button class="fn" onclick="add('asin(')">sin⁻¹</button>
+  <button class="fn" onclick="add('acos(')">cos⁻¹</button>
+  <button class="fn" onclick="add('atan(')">tan⁻¹</button>
+  <button class="fn" onclick="add('abs(')">|x|</button>
+  <button class="fn" onclick="add('^2')">x²</button>
+  <button class="fn" onclick="add('^')">xʸ</button>
+  <button class="fn" onclick="add('!')">x!</button>
+  <button class="fn" onclick="add('(')">( )</button>
+ </div>
+
+ <div class="grid">
+  <button class="danger" onclick="clearAll()">AC</button>
+  <button class="fn" onclick="backspace()">⌫</button>
+  <button class="fn" onclick="add('%')">%</button>
+  <button class="op" onclick="add('/')">÷</button>
+
+  <button onclick="add('7')">7</button>
+  <button onclick="add('8')">8</button>
+  <button onclick="add('9')">9</button>
+  <button class="op" onclick="add('*')">×</button>
+
+  <button onclick="add('4')">4</button>
+  <button onclick="add('5')">5</button>
+  <button onclick="add('6')">6</button>
+  <button class="op" onclick="add('-')">−</button>
+
+  <button onclick="add('1')">1</button>
+  <button onclick="add('2')">2</button>
+  <button onclick="add('3')">3</button>
+  <button class="op" onclick="add('+')">+</button>
+
+  <button onclick="add('00')">00</button>
+  <button onclick="add('0')">0</button>
+  <button onclick="add('.')">.</button>
+  <button class="fn" onclick="add(')')">)</button>
+
+  <button class="equal" onclick="calculate()">=</button>
+ </div>
+
+ <div class="panel">
+  <div class="panelhead">
+   <b>Calculation History</b>
+   <button class="small" onclick="clearHistory()">Clear</button>
+  </div>
+  <div id="history">No calculations yet</div>
+ </div>
+
+ <footer>ISHU CALCULATOR • Made by Imran Shekh</footer>
+</div>
+
+<script>
+let expr='';
+let lastResult='';
+let angle='DEG';
+let history=JSON.parse(localStorage.getItem('ishuHistory')||'[]');
+
+const resultEl=document.getElementById('result');
+const expressionEl=document.getElementById('expression');
+
+function show(){
+ expressionEl.textContent=expr||'Ready to calculate';
+ resultEl.textContent=lastResult||'0';
+}
+
+function add(v){
+ expr+=v;
+ lastResult='';
+ show();
+}
+
+function clearAll(){
+ expr='';
+ lastResult='';
+ show();
+}
+
+function backspace(){
+ expr=expr.slice(0,-1);
+ lastResult='';
+ show();
+}
+
+function setMode(m){
+ document.getElementById('scienceKeys').style.display=
+ m==='science'?'grid':'none';
+ document.getElementById('normalBtn').classList.toggle('active',m==='normal');
+ document.getElementById('scienceBtn').classList.toggle('active',m==='science');
+}
+
+function toggleAngle(){
+ angle=angle==='DEG'?'RAD':'DEG';
+ document.getElementById('angleBtn').textContent=angle;
+}
+
+function toggleTheme(){
+ document.body.classList.toggle('light');
+}
+
+function factorial(n){
+ if(!Number.isInteger(n)||n<0||n>170)throw Error('Invalid factorial');
+ let r=1;
+ for(let i=2;i<=n;i++)r*=i;
+ return r;
+}
+
+// Safe mathematical expression parser
+function evaluate(input){
+ const tokens=input.match(/(?:\d+\.?\d*|\.\d+)|(?:[a-zA-Z]+)|π|[+\-*/^()%!,]/g);
+ if(!tokens||tokens.join('')!==input.replace(/\s/g,''))throw Error('Invalid input');
+
+ let p=0;
+ const peek=()=>tokens[p];
+ const take=()=>tokens[p++];
+
+ function expression(){
+  let x=term();
+  while(peek()==='+'||peek()==='-'){
+   let op=take(),y=term();
+   x=op==='+'?x+y:x-y;
+  }
+  return x;
+ }
+ function term(){
+  let x=unary();
+  while(peek()==='*'||peek()==='/'){
+   let op=take(),y=unary();
+   if(op==='/'&&y===0)throw Error('Cannot divide by zero');
+   x=op==='*'?x*y:x/y;
+  }
+  return x;
+ }
+ function unary(){
+  if(peek()==='+'){take();return unary()}
+  if(peek()==='-'){take();return -unary()}
+  return power();
+ }
+ function power(){
+  let x=postfix();
+  if(peek()==='^'){
+   take();
+   x=Math.pow(x,unary());
+  }
+  return x;
+ }
+ function postfix(){
+  let x=primary();
+  while(peek()==='!'||peek()==='%'){
+   let op=take();
+   if(op==='!')x=factorial(x);
+   else x=x/100;
+  }
+  return x;
+ }
+ function primary(){
+  let t=take();
+  if(t===undefined)throw Error('Incomplete expression');
+  if(t==='('){
+   let x=expression();
+   if(take()!==')')throw Error('Missing bracket');
+   return x;
+  }
+  if(!isNaN(Number(t))&&t!=='')return Number(t);
+  if(t==='π')return Math.PI;
+  if(t==='e')return Math.E;
+
+  const funcs={
+   sin:x=>Math.sin(angle==='DEG'?x*Math.PI/180:x),
+   cos:x=>Math.cos(angle==='DEG'?x*Math.PI/180:x),
+   tan:x=>Math.tan(angle==='DEG'?x*Math.PI/180:x),
+   asin:x=>angle==='DEG'?Math.asin(x)*180/Math.PI:Math.asin(x),
+   acos:x=>angle==='DEG'?Math.acos(x)*180/Math.PI:Math.acos(x),
+   atan:x=>angle==='DEG'?Math.atan(x)*180/Math.PI:Math.atan(x),
+   sqrt:x=>Math.sqrt(x),
+   log:x=>Math.log10(x),
+   ln:x=>Math.log(x),
+   abs:x=>Math.abs(x)
+  };
+  if(funcs[t]){
+   if(take()!=='(')throw Error('Function needs brackets');
+   let x=expression();
+   if(take()!==')')throw Error('Missing bracket');
+   if(['sqrt','log','ln'].includes(t)&&x<=0&&t!=='sqrt')throw Error('Invalid input');
+   if(t==='sqrt'&&x<0)throw Error('Invalid input');
+   return funcs[t](x);
+  }
+  throw Error('Unknown function');
+ }
+
+ let answer=expression();
+ if(p!==tokens.length)throw Error('Check your expression');
+ if(!Number.isFinite(answer))throw Error('Math error');
+ return answer;
+}
+
+function calculate(){
+ if(!expr)return;
+ try{
+  let answer=evaluate(expr);
+  lastResult=Number(answer.toPrecision(12)).toString();
+  show();
+  history.unshift({e:expr,r:lastResult});
+  history=history.slice(0,30);
+  localStorage.setItem('ishuHistory',JSON.stringify(history));
+  renderHistory();
+ }catch(err){
+  resultEl.textContent=err.message;
+ }
+}
+
+function renderHistory(){
+ const box=document.getElementById('history');
+ box.innerHTML='';
+ if(!history.length){box.textContent='No calculations yet';return}
+ history.forEach(item=>{
+  let div=document.createElement('div');
+  div.className='historyitem';
+  div.textContent=item.e+' = '+item.r;
+  div.onclick=()=>{
+   expr=item.e;
+   lastResult=item.r;
+   show();
+  };
+  box.appendChild(div);
+ });
+}
+
+function clearHistory(){
+ history=[];
+ localStorage.removeItem('ishuHistory');
+ renderHistory();
+}
+
+document.addEventListener('keydown',e=>{
+ if(/^[0-9.]$/.test(e.key)||['+','-','*','/','(',')','%','^'].includes(e.key))add(e.key);
+ else if(e.key==='Enter')calculate();
+ else if(e.key==='Backspace')backspace();
+ else if(e.key==='Escape')clearAll();
+});
+
+renderHistory();
+show();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("ISHU Offline Ready"))
+      .catch(error => console.log("Offline Error:", error));
+  });
+}
+</script>
+</body>
+</html>
